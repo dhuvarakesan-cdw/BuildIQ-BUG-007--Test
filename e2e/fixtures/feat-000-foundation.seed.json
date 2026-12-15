@@ -1,0 +1,25 @@
+{
+  "profiles": [
+    {
+      "id": "foundation-preview",
+      "environment": "preview",
+      "vendorMode": "synthetic",
+      "createdAt": "2025-01-01T00:00:00Z",
+      "patientEntry": {
+        "path": "/",
+        "expectedPageTitle": "Clinic Online Scheduling"
+      },
+      "health": {
+        "method": "GET",
+        "path": "/api/health",
+        "expectedStatus": 200,
+        "expectedBody": {
+          "status": "ok"
+        }
+      }
+    }
+  ],
+  "scenarios": {
+    "FAC-001": ["foundation-preview"]
+  }
+}
