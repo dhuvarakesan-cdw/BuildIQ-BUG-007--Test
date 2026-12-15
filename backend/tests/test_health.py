@@ -5,7 +5,24 @@ from pytest import MonkeyPatch, fail, mark
 
 from api.config import AppSettings
 from api.integrations.vendor import VendorAdapter, get_vendor
-from api.main import create_app
+from api.main import app, create_app
+
+
+@mark.anyio
+@mark.parametrize("anyio_backend", ["asyncio"])
+async def test_deployed_app_exposes_health(anyio_backend: str) -> None:
+    """Verify the public liveness contract on the deployed ASGI app."""
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test",
+    ) as client:
+        response = await client.get("/api/health")
+
+    if response.status_code != 200:
+        fail(f"Expected HTTP 200, got {response.status_code}.")
+    if response.headers.get("content-type") != "application/json":
+        fail("Health must return an application/json response.")
+    if response.json() != {"status": "ok"}:
+        fail("Health did not return the documented status body.")
 
 
 @mark.anyio
